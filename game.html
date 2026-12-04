@@ -1041,10 +1041,10 @@
       </div>
     </div>
 
-    <div id="lunchbox-game" class="overlay cg-overlay" hidden>
+    <div id="toolbox-game" class="overlay cg-overlay" hidden>
       <div class="cg-card paper">
         <div class="cg-head">
-          <h3>Earl's lunchbox</h3>
+          <h3>Earl's toolbox</h3>
           <button id="lb-close" type="button" class="btn small alt">Step away &#215;</button>
         </div>
         <canvas id="lb-canvas" width="500" height="360"></canvas>
@@ -2792,7 +2792,7 @@
         return {
           metDale: false, roundsFirstDone: false, metPriya: false, priyaSentTom: false, metTom: false, metGary: false, metDeb: false, metRay: false,
           metCarla: false, metMarcus: false, metJune: false, metPete: false,
-          bribedDale: false, helpedPriya: false, priyaDone: false,
+          helpedPriya: false, priyaDone: false,
           carryingBox: false, boxDone: false,
           listenedGary: false, stoppedGary: false,
           rayAsked: false, hasDonut: false, rayGaveNumber: false, knowsNumber: false, rayWant: "", debDemanded: false, rayYap: 0,
@@ -2803,12 +2803,11 @@
           storyKnowsFact: false, storyKnowsSpot: false, storyCageOpen: false, storyDone: false,
           learnedExt: false, learnedDoor: false, learnedFact: false, learnedYear: false,
           storyPeteDone: false, storyFoundIt: false, searchedPaint: false, searchedLocker: false, searchedBench: false, quietFound: false,
-          storyForeverDay: 0,
           waltDone: false, waltDeclinedDay: 0, daleReleaseDay: 0, daleExtraDay: 0, daleBrush: 0,
           garySentWalt: false, garyWaltDone: false, garyWaltRayDay: 0,
           lotUnlocked: false, smokersMet: false, smokersFoundOutside: false, metSal: false, metDot: false,
           bathIntroDone: false, bathScene: false,
-          earlDebSaid: false, earlDotDone: false, stallEarlTold: false, handoverPending: false,
+          earlDotDone: false, stallEarlTold: false, handoverPending: false,
           panelSeen: false, panelPete: false, panelViaBoard: false, panelPeteAsked: false, panelMarcusAsked: false, panelMarcusDone: false,
           panelDebAsked: false, graffitiKnown: false, panelCodeKnown: false, panelOpen: false,
           rayStallScene: false, daleDoorGripe: 0,
@@ -2839,13 +2838,13 @@
           sideDone: {}, marcusPlugsDone: false,
           instructionAtDesk: false,
           evToday: "", evAll: [], evVendDelta: 0, evDonutTaken: false, evPizzaTaken: false, evBonusTaken: false,
-          evCopierDone: false, evPlantsDone: false, evCanFull: false, evWalletDone: false, evNoteDay: 0,
+          evCopierDone: false, evPlantsDone: false, evCanFull: false, evWalletDone: false,
           evPlantSag: [], evPlantWatered: []
         };
       }
 
       /* Run codes, Anika build: every code in the building is
-         drawn fresh per run, except the lunchbox code, which is
+         drawn fresh per run, except the toolbox code, which is
          always 0724. Every clue that teaches a code reads the
          code back out of this same table, so a clue can never
          disagree with the lock it opens. */
@@ -2886,134 +2885,11 @@
           if (!raw) return null;
           var s = JSON.parse(raw);
           if (!s || typeof s.pay !== "number") return null;
-          var f = freshFlags();
-          for (var k in f) { if (s.flags && typeof s.flags[k] === typeof f[k]) f[k] = s.flags[k]; }
-          /* Knowledge gating heals for saves from before the learned
-             flags existed: having been told is what the old flags mean. */
-          if (f.knowsNumber) f.learnedExt = true;
-          if (f.metDeb || f.rayAsked || f.rayGaveNumber) f.debDemanded = true;
-          /* The door name only counts as learned once the whole
-             road to Deb has been walked (June, Marcus, Gary): an
-             older save that already holds the code keeps it, but
-             a name heard without the walk no longer opens Deb's
-             trade on its own. */
-          if (f.storyNameKnown) f.learnedDoor = true;
-          if (f.storyKnowsCode) f.storyGaryCleared = true;
-          if (f.storyKnowsFact) f.learnedFact = true;
-          if (f.storyKnowsCode) f.learnedYear = true;
-          if (f.sideDone && f.sideDone.marcus2) f.marcusPlugsDone = true;
-          if (f.stallMet) f.stallAsked = true;
-          if (Array.isArray(f.jigsawPos)) f.jigsawOpened = true;
-          if (f.jigsawSolved || (f.smokersPuzzle >= 1 && f.jigsawOpened)) f.learnedBox = true;
-          s.flags = f;
+          if (!s.flags || typeof s.flags !== "object") s.flags = freshFlags();
+          if (!Array.isArray(s.inventory)) s.inventory = [];
           s.flags.forkliftSitting = false;
-          if (!s.codes || typeof s.codes.panel !== "string" || typeof s.codes.locker !== "string" || typeof s.codes.ext !== "string" || typeof s.codes.cabinet !== "string") s.codes = genRunCodes();
-          if (typeof s.startPatience !== "number") s.startPatience = 40;
-          if (typeof s.time !== "number") s.time = 540;
-          s.time = clamp(s.time, 540, 1020);
-          if (typeof s.waits !== "number") s.waits = 0;
-          if (typeof s.dayOver !== "boolean") s.dayOver = false;
-          if (["office", "hallway", "breakroom", "warehouse", "factory", "maintenance", "bathroom", "closet", "lot", "storage"].indexOf(s.area) < 0) s.area = "office";
-          if (Array.isArray(s.inventory)) s.inventory = s.inventory.map(function (iid) { return iid === "binder" ? "linemanual" : iid; });
-          var knownItems = ["box", "donut", "pizza", "chips", "soda", "binder", "package", "form", "lunchbox", "folder", "records", "wrench", "bottle", "part", "toner", "note", "cutter", "packet", "clipboard", "spray", "envelope", "tape", "timesheet", "gloves", "oilcan", "paper", "mug", "returns", "fuses", "sparkplugs", "boardbox", "cabpart", "reservoir", "coffeecup", "cup", "filter", "linemanual", "part_belt", "part_roller", "part_gear", "part_bolt", "part_lens", "part_bracket", "old_belt", "old_roller", "old_gear", "old_bolt", "old_lens", "old_bracket", "screwdriver", "notebook", "suskey", "card_june", "card_stall", "instruction", "wateringcan", "wallet"];
-          if (Array.isArray(s.inventory)) {
-            s.inventory = s.inventory.filter(function (id) { return knownItems.indexOf(id) >= 0; }).slice(0, 3);
-          } else {
-            s.inventory = [];
-            if (s.flags.carryingBox) s.inventory.push("box");
-            if (s.flags.hasDonut) s.inventory.push("donut");
-            if (s.flags.hasBinder) s.inventory.push("linemanual");
-          }
-          s.flags.carryingBox = s.inventory.indexOf("box") >= 0;
-          s.flags.hasDonut = s.inventory.indexOf("donut") >= 0;
-          s.flags.hasBinder = s.inventory.indexOf("linemanual") >= 0;
-          /* Day data: saves from before the multi day build have none.
-             Treat those as Day 1 in progress. */
-          if (typeof s.day !== "number" || s.day < 1) s.day = 1;
-          s.day = Math.floor(s.day);
-          if (typeof s.taskIdx !== "number") s.taskIdx = 0;
-          if (typeof s.clearance !== "boolean") s.clearance = false;
-          if (typeof s.followLeg !== "number") s.followLeg = 0;
-          if (!Array.isArray(s.sideTasks)) s.sideTasks = [];
-          if (!s.sideOfferDay || typeof s.sideOfferDay !== "object" || Array.isArray(s.sideOfferDay)) s.sideOfferDay = {};
-          if (typeof s.sideDonePost !== "number") s.sideDonePost = 0;
-          if (s.task && TASKS[s.task.id]) {
-            if (typeof s.task.step !== "number") s.task.step = 0;
-            if (typeof s.task.done !== "boolean") s.task.done = false;
-            if (typeof s.task.carried !== "boolean") s.task.carried = false;
-            if (!s.task.sigs || typeof s.task.sigs !== "object") s.task.sigs = {};
-            if (!s.task.spots || typeof s.task.spots !== "object") s.task.spots = {};
-            if (!s.task.pages || typeof s.task.pages !== "object") s.task.pages = {};
-          } else {
-            s.task = null;
-          }
-          if (typeof s.sheetText !== "string") {
-            s.sheetText = (s.task && TASKS[s.task.id]) ? TASKS[s.task.id].sheet : "Dale has not given you anything yet.";
-          }
-          if (s.stub && typeof s.stub.payLine !== "number") {
-            s.stub.payLine = wageForRep(typeof s.reputation === "number" ? s.reputation : 0, typeof s.patience === "number" ? s.patience : 0);
-          }
-          migrateRepPool(s);
           return s;
         } catch (e) { return null; }
-      }
-
-      /* Older saves ran on a personal firing line above zero. That
-         rule is gone: getting fired is Reputation 0 for everyone, and
-         the application claim sets the size of the reputation pool
-         instead (Very reputable 30 points in the bar, Pretty reputable
-         60, Not very reputable 100). Convert an old save by moving its
-         remaining room above the old line into the new pool, so the
-         conversion itself neither saves nor sinks anyone. */
-      function migrateRepPool(s) {
-        if (!s || typeof s !== "object") return s;
-        if (typeof s.doneTodayDay !== "number") s.doneTodayDay = 0;
-        if (typeof s.doneToday !== "string") s.doneToday = null;
-        if (typeof s.daleTalkDay !== "number") s.daleTalkDay = 0;
-        if (typeof s.copierJammed !== "boolean") s.copierJammed = !(s.flags && s.flags.carlaGaveNumber);
-        if (typeof s.copierClearDay !== "number") s.copierClearDay = s.copierJammed ? 0 : (s.day || 1);
-        if (typeof s.overheardDay !== "number") s.overheardDay = 0;
-        if (typeof s.snappedDay !== "number") s.snappedDay = 0;
-        if (typeof s.snapCount !== "number") s.snapCount = s.everSnapped ? 1 : 0;
-        if (typeof s.repEverLost !== "boolean") s.repEverLost = false;
-        if (typeof s.snacksBought !== "number") s.snacksBought = 0;
-        if (typeof s.everSnapped !== "boolean") s.everSnapped = false;
-        if (!s.snacksEaten || typeof s.snacksEaten !== "object") s.snacksEaten = {};
-        if (s.task && typeof s.task.assignedDay !== "number") s.task.assignedDay = s.day;
-        /* Multiplier model: stats are 0 to 100 for everyone. A save
-           from the bar size era (or the older margin era) keeps its
-           claims as multipliers, derived from its stored tier or
-           bar size, and its scores clamp into the universal range. */
-        if (typeof s.repMult !== "number") {
-          var tier = (typeof s.repTier === "string") ? s.repTier : null;
-          if (!tier) {
-            if (s.repMax === 30) tier = "very";
-            else if (s.repMax === 60) tier = "pretty";
-            else if (typeof s.startReputation === "number") {
-              if (s.startReputation === 80) tier = "very";
-              else if (s.startReputation === 60) tier = "pretty";
-              else if (s.startReputation === 40) tier = "notvery";
-            }
-          }
-          s.repTier = tier || "notvery";
-          s.repMult = s.repTier === "very" ? 2 : s.repTier === "pretty" ? 1.5 : 1;
-        }
-        if (typeof s.patMult !== "number") {
-          var ptier = (typeof s.patTier === "string") ? s.patTier : null;
-          if (!ptier) {
-            if (s.startPatience === 70) ptier = "pretty";
-            else if (s.startPatience === 40) ptier = "notvery";
-            else ptier = "very";
-          }
-          s.patTier = ptier;
-          s.patMult = ptier === "notvery" ? 2 : ptier === "pretty" ? 1.5 : 1;
-        }
-        s.repMax = 100;
-        s.startPatience = 100;
-        if (typeof s.reputation === "number") s.reputation = clamp(s.reputation, 0, 100);
-        if (typeof s.patience === "number") s.patience = clamp(s.patience, 0, 100);
-        s.firingLine = 0;
-        return s;
       }
 
       function hasSave() {
@@ -3067,7 +2943,6 @@
         days.forEach(function (d) { if (d.day === dayNum) snap = d; });
         if (!snap) { renderDays(); return; }
         state = JSON.parse(JSON.stringify(snap.state));
-        migrateRepPool(state);
         state.screen = "office";
         state.dayOver = false;
         saveDays(days.filter(function (d) { return d.day <= dayNum; }));
@@ -3629,7 +3504,7 @@
         return [
           { draw: timeoutScene(), text: "Last day, five o'clock. The internship was six days, and the six days are done." },
           { draw: timeoutScene(), text: "Nobody found the Item Of Interest. Nobody was fired. The work was the work, and then the calendar turned, the way it always planned to." },
-          { draw: timeoutScene(), text: "Your desk is cleared by morning. Somewhere in the building, a lunchbox stays shut, and waits for the next intern." }
+          { draw: timeoutScene(), text: "Your desk is cleared by morning. Somewhere in the building, a toolbox stays shut, and waits for the next intern." }
         ];
       }
       function timeoutEnding() {
@@ -3928,7 +3803,7 @@
 
       function submitBeats() {
         return [
-          { draw: submitScene(0), text: "The lunchbox changed hands that morning, and the building went quiet about it, the way it goes quiet about everything that matters." },
+          { draw: submitScene(0), text: "The toolbox changed hands that morning, and the building went quiet about it, the way it goes quiet about everything that matters." },
           { draw: submitScene(0), text: "Dale retired a week later. No fuss, no party anyone remembers. A card went around the office and came back half signed, and then his desk stood empty, and the building went on without him the way buildings do." },
           { draw: submitScene(0), text: "The company gave you his desk. You are the boss now. It mostly means the paperwork has your name on it, the morning complaints land on you." },
           { draw: submitScene(1), text: "The days stack up. So does the paperwork. The desk gets bigger. The pile gets higher. Something in your face gets harder to read." },
@@ -4111,8 +3986,7 @@
              Earl: the first of the three, in chain order, whose
              Earl talk has not happened yet. If all three have
              talked, the delivery goes to Dot, where the chain
-             starts. Sal's old delivery branch stays in talkSal
-             for runs saved under the earlier ruling. */
+             starts. */
           if (!sf.earlDotDone) state.task.recipient = "dot";
           else if (!sf.storyCageKnown) state.task.recipient = "tom";
           else if (!sf.stallEarlTold) state.task.recipient = "stall";
@@ -5310,28 +5184,21 @@
         binder: { name: "Service manual" },
         package: { name: "Package" },
         form: { name: "Form" },
-        lunchbox: { name: "Lunchbox" },
         notebook: { name: "Notebook" },
         suskey: { name: "Suspicious key" },
         card_june: { name: "June's access card" },
         card_stall: { name: "Stall's swipe card" },
-        cutter: { name: "Box cutter" },
         folder: { name: "Folder" },
         records: { name: "Records folder" },
         wrench: { name: "Wrench" },
         screwdriver: { name: "Screwdriver" },
         bottle: { name: "Water bottle" },
-        part: { name: "Spare part" },
-        toner: { name: "Toner cartridge" },
         note: { name: "Gary's note" },
         packet: { name: "Report folder" },
         clipboard: { name: "Safety clipboard" },
         spray: { name: "Cleaning spray" },
-        envelope: { name: "Envelope" },
         tape: { name: "Packing tape" },
         timesheet: { name: "Timesheet" },
-        gloves: { name: "Work gloves" },
-        oilcan: { name: "Oil can" },
         paper: { name: "Ream of paper" },
         mug: { name: "Gary's mug" },
         returns: { name: "Returned files" },
@@ -5537,16 +5404,6 @@
           ctx.fillRect(11, 11, 8, 13);
           ctx.fillStyle = "#2c5d8f";
           ctx.fillRect(13, 6, 4, 5);
-        } else if (id === "part") {
-          ctx.fillStyle = "#6b7076";
-          ctx.fillRect(8, 8, 14, 14);
-          ctx.fillStyle = "#3c4043";
-          ctx.fillRect(12, 12, 6, 6);
-        } else if (id === "toner") {
-          ctx.fillStyle = "#26262a";
-          ctx.fillRect(5, 10, 20, 10);
-          ctx.fillStyle = "#4a4a50";
-          ctx.fillRect(5, 10, 20, 3);
         } else if (id === "note") {
           ctx.fillStyle = "#f5efdc";
           ctx.fillRect(9, 6, 12, 17);
@@ -5575,8 +5432,8 @@
           ctx.fillRect(13, 8, 5, 4);
           ctx.fillStyle = "#2f3538";
           ctx.fillRect(10, 5, 11, 4);
-        } else if (id === "envelope" || id === "returns") {
-          ctx.fillStyle = id === "envelope" ? "#f6f1e3" : "#d9c9a0";
+        } else if (id === "returns") {
+          ctx.fillStyle = "#d9c9a0";
           ctx.fillRect(5, 9, 20, 13);
           ctx.strokeStyle = "#8a8272";
           ctx.lineWidth = 1;
@@ -5628,23 +5485,6 @@
           ctx.fillRect(11, 9, 8, 2);
           ctx.fillRect(11, 14, 8, 2);
           ctx.fillRect(11, 19, 5, 2);
-        } else if (id === "gloves") {
-          ctx.fillStyle = "#8d9296";
-          ctx.fillRect(6, 10, 7, 12);
-          ctx.fillRect(17, 10, 7, 12);
-          ctx.fillStyle = "#6e7276";
-          ctx.fillRect(6, 19, 7, 3);
-          ctx.fillRect(17, 19, 7, 3);
-        } else if (id === "oilcan") {
-          ctx.fillStyle = "#7a4a3f";
-          ctx.fillRect(10, 14, 10, 11);
-          ctx.fillStyle = "#5d382e";
-          ctx.beginPath();
-          ctx.moveTo(19, 14);
-          ctx.lineTo(25, 5);
-          ctx.lineTo(27, 6);
-          ctx.lineTo(21, 15);
-          ctx.closePath(); ctx.fill();
         } else if (id === "mug") {
           ctx.fillStyle = "#c9a227";
           ctx.fillRect(9, 9, 12, 14);
@@ -5671,35 +5511,6 @@
           ctx.fillStyle = "#c9ccca";
           ctx.fillRect(10, 12, 3, 3);
           ctx.fillRect(17, 12, 3, 3);
-        } else if (id === "cutter") {
-          /* The box cutter: silver blade out front, yellow
-             handle behind it, the way Marcus left it on the
-             Factory boxes. */
-          ctx.fillStyle = "#c9ccca";
-          ctx.beginPath();
-          ctx.moveTo(13, 17);
-          ctx.lineTo(24, 5);
-          ctx.lineTo(27, 6);
-          ctx.lineTo(19, 18);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#8d9296";
-          ctx.fillRect(15, 15, 5, 3);
-          ctx.fillStyle = "#e0b62e";
-          ctx.fillRect(3, 17, 13, 7);
-          ctx.fillStyle = "#b8931f";
-          ctx.fillRect(3, 21, 13, 3);
-          ctx.fillStyle = "#3c4043";
-          ctx.fillRect(5, 19, 3, 2);
-        } else if (id === "lunchbox") {
-          ctx.fillStyle = "#7a4a3f";
-          ctx.fillRect(5, 13, 20, 12);
-          ctx.fillStyle = "#8f5747";
-          ctx.fillRect(5, 9, 20, 5);
-          ctx.fillStyle = "#5d382e";
-          ctx.fillRect(5, 13, 20, 2);
-          ctx.fillStyle = "#d9c98a";
-          ctx.fillRect(13, 5, 4, 4);
-          ctx.fillRect(11, 17, 8, 3);
         } else if (id === "boardbox") {
           /* The whiteboard, boxed: a long flat carton with the
              board's white edge showing along its top seam. */
@@ -7936,7 +7747,7 @@
         var f = state.flags;
         /* The keypad cannot even be attempted until the picture
            from the dumpster has been found and reassembled: the
-           same knowledge gate as the lunchbox code. */
+           same knowledge gate as the toolbox code. */
         if (!f.cabinetCodeKnown) {
           startDialogue([L("You", "A brown cabinet with a keypad by the handle: four little wheels of numbers, like every lock in this building. You have never seen a code for this one, anywhere. There is nothing to try yet.")], null, { time: 0 });
           return;
@@ -11074,7 +10885,7 @@
          music keeps playing, unbroken, the room stays quiet,
          and Dale comes into the Parts Closet, where the player
          already is. He says he was looking for a part, notices
-         the lunchbox, and only after the player tells him what
+         the toolbox, and only after the player tells him what
          they found does he walk over, at his normal pace, for
          the handover itself. The handover words happen there,
          with him in the closet, and the moment he asks to see
@@ -11089,7 +10900,7 @@
            the locker plays straight through the handover. */
         /* Dale steps into the closet doorway, in view, and the
            first words play with him standing there: the part he
-           came in for, the lunchbox noticed, the player's news.
+           came in for, the toolbox noticed, the player's news.
            handoverPending keeps the schedule off him from the
            moment he steps in. The walk over starts when those
            words close (see closeDialogue), at normal pace, and
@@ -11110,7 +10921,7 @@
         drawScene();
         startDialogue([
           L("Dale", "There you are. I came in looking for a part. Shelf tag says we still have one."),
-          L("Dale", "That's Earl's lunchbox."),
+          L("Dale", "That's Earl's toolbox."),
           L("You", "I believe it is the Item Of Interest.")
         ]);
         pendingHandoverWalk = true;
@@ -11142,13 +10953,13 @@
            door), Deb's year, and Stall's Earl talk, asked for
            in person: all three, and the locker only becomes
            searchable on Day 5, when the chain can first be
-           complete. The lunchbox inside is held by a bike
+           complete. The toolbox inside is held by a bike
            lock whose code is learned from the smokers and
            their puzzle, and opens by key after that. */
         return !!(f.storyPeteDone && f.storyKnowsCode && f.stallAsked && f.stallGoodLuck);
       }
 
-      /* The lunchbox itself carries no code: nothing printed
+      /* The toolbox itself carries no code: nothing printed
          on it, no dials on it, only a keyhole. What holds it
          in the locker is an old bike lock inside the locker,
          a combination lock on a cable, and the code it wants
@@ -11161,41 +10972,41 @@
          table to look, or solved it outright: a repeat run
          does not have to solve all 64 pieces again. Only a
          correct code, actually learned, releases the box. */
-      /* The lunchbox opens in its own window, in two stacked
+      /* The toolbox opens in its own window, in two stacked
          steps in the one window: roll the bike lock dials to
-         the code and the lock comes off the lunchbox, then
-         put the suspicious key in the lunchbox's keyhole to
+         the code and the lock comes off the toolbox, then
+         put the suspicious key in the toolbox's keyhole to
          open the box itself. The gates stack and none
          replaces another: Stall must have been talked to
          (and his card returned, with his good luck, before
-         the lunchbox can be noticed at all), the key must be
+         the toolbox can be noticed at all), the key must be
          in the player's hands, and the code must be the
          jigsaw code, actually learned the way it always was:
          rolling the right numbers without having learned
          them is a guess, and the lock treats it like one. */
       var lb = { active: false, dials: [0, 0, 0, 0], bikeOpen: false, keyIn: false };
       function lbSetText(s) { var el = $("lb-text"); if (el) el.textContent = s; }
-      function openLunchboxGame() {
+      function openToolboxGame() {
         if (!state.flags.jigsawOpened) {
-          startDialogue([L("You", "An old bike lock in the locker has four little wheels on it, and the lunchbox behind it has a plain keyhole. You turn a wheel and it clicks, empty as a guess. You have never seen a code for this lock, anywhere. There is nothing to try yet.")], null, { time: 0 });
+          startDialogue([L("You", "An old bike lock in the locker has four little wheels on it, and the toolbox behind it has a plain keyhole. You turn a wheel and it clicks, empty as a guess. You have never seen a code for this lock, anywhere. There is nothing to try yet.")], null, { time: 0 });
           return;
         }
         if (!invHas("suskey")) {
-          startDialogue([L("You", "The lunchbox has a keyhole, and an old bike lock in the locker holds it fast besides. It wants the bike lock rolled open and a key in the keyhole, and you do not have a key.")], null, { time: 0 });
+          startDialogue([L("You", "The toolbox has a keyhole, and an old bike lock in the locker holds it fast besides. It wants the bike lock rolled open and a key in the keyhole, and you do not have a key.")], null, { time: 0 });
           return;
         }
         lb.active = true;
         lb.dials = [0, 0, 0, 0];
         lb.bikeOpen = false;
         lb.keyIn = false;
-        $("lunchbox-game").hidden = false;
-        lbSetText("An old bike lock holds the lunchbox in the locker. Roll the bike lock dials first.");
+        $("toolbox-game").hidden = false;
+        lbSetText("An old bike lock holds the toolbox in the locker. Roll the bike lock dials first.");
         lbDraw();
       }
-      function closeLunchboxGame() {
+      function closeToolboxGame() {
         if (!lb.active) return;
         lb.active = false;
-        $("lunchbox-game").hidden = true;
+        $("toolbox-game").hidden = true;
       }
       function lbDraw() {
         var cv = $("lb-canvas");
@@ -11215,9 +11026,11 @@
            each another 30% smaller again (182 wide becomes
            127, 168 becomes 118, heights scaled the same),
            at the far sides of the locker behind the
-           lunchbox: red cut off at the far left edge, teal
+           toolbox: red cut off at the far left edge, teal
            cut off at the far right edge, and the yellow can
-           at the bottom right, moved further left so its
+           at the bottom right (painted again in front of
+           the toolbox's bottom right corner below), moved
+           further left so its
            left edge (x 378) sits just right of the bike
            lock number pad (which spans x 136 to 364),
            almost touching it. The cans are clipped to the
@@ -11242,76 +11055,184 @@
            and the paint cans, is darkened by exactly 50
            percent, matching the dark closet vibe. A half
            black pass multiplies every one of those colors
-           by 0.5. It runs before the lunchbox and the bike
-           lock are drawn, so the lunchbox, its keyhole and
+           by 0.5. It runs before the toolbox and the bike
+           lock are drawn, so the toolbox, its keyhole and
            key, the lock cable, and the code dials all stay
            at full brightness. */
         c.fillStyle = "rgba(0,0,0,0.5)"; c.fillRect(0, 0, 500, 360);
-        /* The lunchbox, copied exactly from the puzzle image:
-           the same red body and curved lid, the same dark
-           handle, the same gold latch and side clasps, and
-           the same wear scratches. Its front is plain: no
-           numbers, no plate. Only the keyhole in the
-           latch is added, so the key still has somewhere
-           to go. */
+        /* The toolbox, restyled to the title screen box:
+           a hip lid with a narrow flat top in place of the
+           old dome, the seam at the same y 132 and the body
+           in the same 104 to 408 by 132 to 238 footprint,
+           so the bike lock cable and dials below sit
+           exactly where they did. Brass latches left and
+           right straddle the seam, the centre brass latch
+           keeps the keyhole, and a thin black handle arcs
+           over the flat top on brass mounts. Its front is
+           plain: no numbers, no plate. */
         c.save();
         c.translate(5, -15);
         c.scale(0.95, 0.95);
-        c.fillStyle = "#8c2f26";
-        c.beginPath();
-        c.moveTo(116, 108);
-        c.quadraticCurveTo(256, 62, 396, 108);
-        c.lineTo(396, 132);
-        c.lineTo(116, 132);
-        c.closePath();
-        c.fill();
-        c.fillStyle = "#a83a2e";
+        /* Front body below the seam */
+        c.fillStyle = "#bc2a1c";
         c.fillRect(104, 132, 304, 106);
+        c.fillStyle = "rgba(255,255,255,0.14)";
+        c.fillRect(104, 132, 6, 106);
+        c.fillStyle = "rgba(0,0,0,0.18)";
+        c.fillRect(402, 132, 6, 106);
         c.fillStyle = "rgba(0,0,0,0.22)";
         c.fillRect(104, 224, 304, 14);
-        c.fillStyle = "rgba(255,255,255,0.20)";
-        c.fillRect(104, 132, 304, 8);
-        c.strokeStyle = "#3c4045"; c.lineWidth = 9;
+        /* Front lid: a trapezoid, full width at the seam
+           narrowing to the flat top */
+        c.fillStyle = "#c93324";
         c.beginPath();
-        c.moveTo(196, 96);
-        c.quadraticCurveTo(256, 52, 316, 96);
+        c.moveTo(104, 132);
+        c.lineTo(408, 132);
+        c.lineTo(362, 96);
+        c.lineTo(150, 96);
+        c.closePath();
+        c.fill();
+        c.fillStyle = "rgba(255,255,255,0.16)";
+        c.fillRect(154, 98, 204, 3);
+        /* The flat top of the hip lid */
+        c.fillStyle = "#d94a38";
+        c.fillRect(150, 88, 212, 8);
+        c.fillStyle = "rgba(255,255,255,0.20)";
+        c.fillRect(158, 89, 196, 2);
+        /* The lid seam: a dark line the full width, with a
+           light line just above it */
+        c.fillStyle = "rgba(255,255,255,0.14)";
+        c.fillRect(104, 127, 304, 2);
+        c.fillStyle = "rgba(0,0,0,0.40)";
+        c.fillRect(104, 130, 304, 3);
+        /* Handle mounts, brass, on the flat top */
+        [202, 286].forEach(function (mx) {
+          c.fillStyle = "#b39b4f";
+          c.fillRect(mx, 86, 24, 6);
+          c.fillStyle = "#d9c98a";
+          c.fillRect(mx, 84, 24, 4);
+          c.fillStyle = "#5a4f28";
+          c.fillRect(mx + 10, 85, 4, 3);
+        });
+        /* Carry handle: one thin black arch over the top */
+        c.strokeStyle = "#22262a"; c.lineWidth = 5;
+        c.beginPath();
+        c.moveTo(214, 84);
+        c.quadraticCurveTo(256, 44, 298, 84);
         c.stroke();
+        c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(214, 82);
+        c.quadraticCurveTo(256, 42, 298, 82);
+        c.stroke();
+        /* Brass latches, left and right, straddling the
+           seam: outer plate, lighter clasp, hinge line at
+           the seam, rivets and a dark slot */
+        [136, 340].forEach(function (lx) {
+          c.fillStyle = "#b39b4f";
+          c.fillRect(lx, 108, 32, 48);
+          c.fillStyle = "#d9c98a";
+          c.fillRect(lx + 4, 112, 24, 40);
+          c.fillStyle = "rgba(255,255,255,0.40)";
+          c.fillRect(lx + 7, 112, 4, 40);
+          c.fillStyle = "rgba(0,0,0,0.28)";
+          c.fillRect(lx + 4, 130, 24, 3);
+          c.fillStyle = "#5a4f28";
+          c.fillRect(lx + 13, 116, 6, 4);
+          c.fillRect(lx + 13, 140, 6, 4);
+          c.fillRect(lx + 13, 126, 6, 6);
+        });
+        /* The centre latch, brass like the title's side
+           latches, wider to hold the keyhole */
+        c.fillStyle = "#b39b4f";
+        c.fillRect(234, 108, 44, 52);
         c.fillStyle = "#d9c98a";
-        c.fillRect(238, 128, 36, 30);
-        c.fillStyle = "#8a8272";
-        c.fillRect(238, 128, 36, 7);
-        c.fillStyle = "#d9c98a";
-        c.fillRect(118, 146, 14, 22);
-        c.fillRect(380, 146, 14, 22);
+        c.fillRect(238, 112, 36, 44);
+        c.fillStyle = "rgba(255,255,255,0.40)";
+        c.fillRect(241, 112, 4, 44);
+        c.fillStyle = "rgba(0,0,0,0.28)";
+        c.fillRect(238, 130, 36, 3);
+        /* Wear: scratches of light paint over the red */
         c.fillStyle = "rgba(240,230,200,0.25)";
         c.fillRect(130, 190, 26, 4);
-        c.fillRect(356, 150, 20, 4);
+        c.fillRect(316, 196, 20, 4);
         c.fillRect(300, 226, 34, 4);
         c.restore();
-        /* The keyhole, in the gold latch */
+        /* The yellow paint can in front of the corner: its
+           lid reaches up over the toolbox's bottom right
+           corner, so the can is painted once more here, on
+           top of the box. It is painted on its own canvas
+           and darkened by the same half black pass the
+           locker behind got (source-atop, so only the can's
+           own pixels darken), then set down clipped to the
+           locker interior like the first painting, so it
+           matches the other cans and still stops at the
+           locker lip. Nothing else moves: the can keeps its
+           spot at x 378, y 215, just right of the bike lock
+           number pad, and the final border pass below still
+           runs over it. */
+        var canCv = document.createElement("canvas");
+        canCv.width = 500; canCv.height = 360;
+        var canCtx = canCv.getContext("2d");
+        paintCan(canCtx, 378, 215, 118, 196, "#c9a227");
+        canCtx.globalCompositeOperation = "source-atop";
+        canCtx.fillStyle = "rgba(0,0,0,0.5)";
+        canCtx.fillRect(0, 0, 500, 360);
+        canCtx.globalCompositeOperation = "source-over";
+        c.save();
+        c.beginPath(); c.rect(10, 8, 480, 344); c.clip();
+        c.drawImage(canCv, 0, 0);
+        c.restore();
+        /* The keyhole, in the gold latch, spanning the
+           whole centre brass fitting: the fitting runs
+           y 88 to 137 on screen (108 to 160 in the toolbox
+           pass) and the keyhole runs nearly all of it, a
+           round head at the top and a wide slot down to
+           near the fitting's bottom edge, centred on the
+           fitting at x 248 */
         c.fillStyle = "#0f1012";
-        c.beginPath(); c.arc(250, 122, 6, 0, 6.3); c.fill();
-        c.fillRect(247, 122, 6, 12);
+        c.beginPath(); c.arc(248, 103, 10.5, 0, 6.3); c.fill();
+        c.fillRect(243, 103, 10, 27);
         if (lb.keyIn) {
           /* The suspicious key, in the keyhole and turned */
           c.strokeStyle = "#b08d3e"; c.lineWidth = 5;
-          c.beginPath(); c.moveTo(250, 134); c.lineTo(250, 112); c.stroke();
-          c.beginPath(); c.arc(250, 100, 10, 0, 6.3); c.stroke();
-          c.fillStyle = "#b08d3e"; c.fillRect(243, 124, 5, 4); c.fillRect(252, 120, 4, 6);
+          c.beginPath(); c.moveTo(248, 130); c.lineTo(248, 108); c.stroke();
+          c.beginPath(); c.arc(248, 96, 10, 0, 6.3); c.stroke();
+          c.fillStyle = "#b08d3e"; c.fillRect(241, 120, 5, 4); c.fillRect(250, 116, 4, 6);
         }
-        /* The bike lock: a cable looped through the lunchbox
+        /* The bike lock: a cable looped around the toolbox
            handle and around the locker bar, with its
-           combination body below. Rolled open, the cable
-           hangs slack and clear of the box and the body sits
-           in two pieces. */
+           combination body below. Shut, the two strands run
+           up the front of the box to the handle (the handle
+           feet sit at y 65 on screen, its apex at y 46, the
+           flat top at y 69) and the cable wraps the handle
+           bar in one smooth loop that spans the full gap
+           between the strands, from x 272 to x 228 at
+           y 58: it rises up and OVER the front of the bar,
+           peaks just above the apex at (248, 36), and comes
+           back down the other side to (228, 58). There is
+           no flat run under the arch any more: the looped
+           part alone bridges the gap, one continuous curve
+           round the bar, no corners, no zigzag. That return
+           pass is tucked BEHIND the bar (the handle is
+           restroked over it below, clipped to that
+           crossing), so the bar reads in front of the cable
+           there while the cable stays in front where it
+           crosses over the top: over and around the one
+           handle, never a second parallel arch behind it.
+           Rolled open, the cable hangs slack and clear of
+           the box and the body sits in two pieces. */
         c.strokeStyle = "#1d1f22"; c.lineWidth = 8;
+        c.lineJoin = "round"; c.lineCap = "round";
         c.beginPath();
         if (lb.bikeOpen) {
           c.moveTo(120, 90); c.quadraticCurveTo(96, 180, 128, 236);
           c.moveTo(380, 90); c.quadraticCurveTo(404, 180, 372, 236);
         } else {
-          c.moveTo(120, 90); c.quadraticCurveTo(150, 196, 196, 224);
-          c.moveTo(380, 90); c.quadraticCurveTo(350, 196, 304, 224);
+          c.moveTo(228, 58); c.quadraticCurveTo(204, 140, 196, 242);
+          c.moveTo(272, 58); c.quadraticCurveTo(296, 140, 304, 242);
+          c.moveTo(272, 58); c.quadraticCurveTo(268, 40, 248, 36);
+          c.quadraticCurveTo(230, 40, 228, 58);
         }
         c.stroke();
         c.strokeStyle = "#565d63"; c.lineWidth = 2;
@@ -11320,17 +11241,48 @@
           c.moveTo(120, 88); c.quadraticCurveTo(98, 178, 128, 232);
           c.moveTo(380, 88); c.quadraticCurveTo(402, 178, 372, 232);
         } else {
-          c.moveTo(120, 88); c.quadraticCurveTo(152, 192, 196, 220);
-          c.moveTo(380, 88); c.quadraticCurveTo(348, 192, 304, 220);
+          c.moveTo(228, 56); c.quadraticCurveTo(206, 138, 196, 238);
+          c.moveTo(272, 56); c.quadraticCurveTo(294, 138, 304, 238);
+          c.moveTo(272, 56); c.quadraticCurveTo(268, 38, 248, 34);
+          c.quadraticCurveTo(230, 38, 228, 56);
         }
         c.stroke();
-        /* The combination body, wearing the four dials */
+        /* The wrap's return pass goes behind the bar: the
+           handle is stroked once more over just that
+           crossing, clipped to x 224 to 244, so the bar
+           reads in front of the cable where the cable
+           comes back down, while the cable stays in front
+           where it crosses over the top of the bar. The
+           handle path is the toolbox pass's own arch
+           (feet y 65, apex y 46 on screen) redrawn in
+           screen coordinates. */
+        if (!lb.bikeOpen) {
+          c.save();
+          c.beginPath(); c.rect(224, 28, 20, 36); c.clip();
+          c.strokeStyle = "#22262a"; c.lineWidth = 5;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(208, 65);
+          c.quadraticCurveTo(248, 27, 288, 65);
+          c.stroke();
+          c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 1.5;
+          c.beginPath();
+          c.moveTo(208, 63);
+          c.quadraticCurveTo(248, 25, 288, 63);
+          c.stroke();
+          c.restore();
+        }
+        /* The combination body, wearing the four dials:
+           no label on top, and the body starts at y 242,
+           just above the dial arrows, so the old top grey
+           band that held the label is gone and the body
+           is 90 tall instead of 108, its bottom still
+           at y 332 */
         var bodyX = lb.bikeOpen ? 128 : 136;
-        c.fillStyle = "#33373b"; c.fillRect(bodyX, 224, 228, 108);
-        c.strokeStyle = "#8a8272"; c.lineWidth = 2; c.strokeRect(bodyX + 1, 225, 226, 106);
-        if (lb.bikeOpen) { c.fillStyle = "#9aa0a4"; c.beginPath(); c.arc(389, 244, 7, 0, 6.3); c.fill(); c.strokeStyle = "#565d63"; c.lineWidth = 2; c.beginPath(); c.arc(389, 244, 7, 0, 6.3); c.stroke(); }
-        c.fillStyle = "#f4f1e6"; c.font = "bold 10px monospace"; c.textAlign = "center";
-        c.fillText("OLD BIKE LOCK", 250, 242);
+        c.fillStyle = "#33373b"; c.fillRect(bodyX, 242, 228, 90);
+        c.strokeStyle = "#8a8272"; c.lineWidth = 2; c.strokeRect(bodyX + 1, 243, 226, 88);
+        if (lb.bikeOpen) { c.fillStyle = "#9aa0a4"; c.beginPath(); c.arc(389, 262, 7, 0, 6.3); c.fill(); c.strokeStyle = "#565d63"; c.lineWidth = 2; c.beginPath(); c.arc(389, 262, 7, 0, 6.3); c.stroke(); }
+        c.textAlign = "center";
         for (var i = 0; i < 4; i++) {
           var x = 146 + i * 56;
           c.fillStyle = "#f4f1e6"; c.font = "bold 12px monospace";
@@ -11362,14 +11314,14 @@
           return;
         }
         lb.bikeOpen = true;
-        lbSetText("The bike lock clicks open and comes away slack. The lunchbox is loose in the locker. Now click the keyhole to put the suspicious key in.");
+        lbSetText("The bike lock clicks open and comes away slack. The toolbox is loose in the locker. Now click the keyhole to put the suspicious key in.");
         lbDraw();
       }
       /* Step two: the keyhole, and only once the bike lock is
-         off. The key turns, and the lunchbox opens. */
+         off. The key turns, and the toolbox opens. */
       function lbKeyTurn() {
         if (!lb.bikeOpen) {
-          lbSetText("The bike lock holds the lunchbox fast. Roll the bike lock dials first.");
+          lbSetText("The bike lock holds the toolbox fast. Roll the bike lock dials first.");
           return;
         }
         if (lb.keyIn) return;
@@ -11378,11 +11330,11 @@
         lbDraw();
         setTimeout(function () {
           if (!lb.active) return;
-          closeLunchboxGame();
+          closeToolboxGame();
           foundSequence();
         }, 700);
       }
-      (function initLunchboxGame() {
+      (function initToolboxGame() {
         var cv = $("lb-canvas");
         if (!cv) return;
         function pt(ev) {
@@ -11392,7 +11344,7 @@
         cv.addEventListener("pointerdown", function (ev) {
           if (!lb.active) return;
           var p = pt(ev);
-          var dx = p.x - 250, dy = p.y - 134;
+          var dx = p.x - 248, dy = p.y - 103;
           if (dx * dx + dy * dy <= 30 * 30) { lbKeyTurn(); return; }
           if (lb.bikeOpen) return;
           for (var i = 0; i < 4; i++) {
@@ -11404,12 +11356,12 @@
           }
         });
         var close = $("lb-close");
-        if (close) close.addEventListener("click", function () { closeLunchboxGame(); });
+        if (close) close.addEventListener("click", function () { closeToolboxGame(); });
       })();
 
-      function lunchboxChoices() {
+      function toolboxChoices() {
         return [
-          { label: "Try the bike lock and keyhole.", run: openLunchboxGame },
+          { label: "Try the bike lock and keyhole.", run: openToolboxGame },
           { label: "Not yet.", run: function () { closeDialogue(); } }
         ];
       }
@@ -11417,7 +11369,7 @@
       function foundSequence() {
         var f = state.flags;
         f.storyFoundIt = true;
-        /* The lunchbox is open and the Item Of Interest is in
+        /* The toolbox is open and the Item Of Interest is in
            the player's hands: from this moment the player does
            not walk anywhere, for the rest of the run. */
         f.moveLocked = true;
@@ -11426,7 +11378,7 @@
         if (music && music.setMode) music.setMode("quiet");
         drawScene();
         startDialogue([
-          L("You", "The bike lock is off, the key turns in the keyhole, and the lunchbox opens."),
+          L("You", "The bike lock is off, the key turns in the keyhole, and the toolbox opens."),
           L("You", "Inside: gold. Coins and small bars, nested in cloth, heavy and patient as geology. A million dollars of it, if the building's stories price anything right."),
           L("You", "The room goes very quiet. Even the building seems to be holding its breath."),
           L("You", "It was hard enough for you to get here. No one else will find it for months. Maybe years. Maybe ever."),
@@ -11512,13 +11464,9 @@
           startDialogue([L("You", "The locker stands open. Empty shelves. The building keeps its secrets again.")], null, { time: 0 });
           return;
         }
-        if (invHas("lunchbox")) {
-          startDialogue([L("You", "The locker stands open. The lunchbox is in your hands.")], null, { time: 0 });
-          return;
-        }
         if (f.storyCageOpen) {
           if (storySearchReady()) {
-            startDialogue([L("You", "The locker stands open. Row on row of paint cans, and at the back, nested in the biggest can, an old lunchbox, much heavier than lunch should be. An old bike lock inside the locker holds it fast, and the lunchbox itself has a plain keyhole.")], lunchboxChoices(), { time: 0 });
+            startDialogue([L("You", "The locker stands open. Row on row of paint cans, and at the back, nested in the biggest can, an old toolbox, much heavier than lunch should be. An old bike lock inside the locker holds it fast, and the toolbox itself has a plain keyhole.")], toolboxChoices(), { time: 0 });
             return;
           }
           startDialogue([L("You", "The locker stands open. Paint cans and old parts. Nothing calls out to you. Yet.")], null, { time: 0 });
@@ -11550,7 +11498,7 @@
         var f = state.flags;
         if (f.storyFoundIt) { usePartsCage(); return; }
         if (storySearchReady()) {
-          startDialogue([L("You", "It opens. Row on row of paint cans. Earl's cans. And at the back, nested in the biggest can, an old lunchbox held fast by an old bike lock, with a keyhole of its own.")], lunchboxChoices(), { time: 0 });
+          startDialogue([L("You", "It opens. Row on row of paint cans. Earl's cans. And at the back, nested in the biggest can, an old toolbox held fast by an old bike lock, with a keyhole of its own.")], toolboxChoices(), { time: 0 });
           return;
         }
         startDialogue([L("You", "It opens. Paint cans and old parts. Nothing calls out to you. Yet.")], null, { time: 0 });
@@ -12226,7 +12174,7 @@
         return true;
       }
 
-      /* The lunchbox code counts as known once the player has
+      /* The toolbox code counts as known once the player has
          talked to the smokers about their puzzle AND opened
          the puzzle at the lot table to look at it. A full solve
          is not required: the looking is what teaches the code.
@@ -12261,7 +12209,7 @@
           changeStat("reputation", 3);
           startDialogue([
             L("Sal", "You finished it. The puzzle. It has been sitting there beating us for weeks and you just finished it."),
-            L("Dot", "A lunchbox. And numbers on it. 0724. We would have gotten there. Eventually. Thank you.")
+            L("Dot", "A toolbox. And numbers on it. 0724. We would have gotten there. Eventually. Thank you.")
           ]);
           save();
           return true;
@@ -14412,7 +14360,7 @@
 
       /* The smokers' puzzle: a real 64 piece jigsaw, 8 by 8,
          living on the little table by the lot bench. The finished
-         picture is a lunchbox with the numbers 0724 across its
+         picture is a toolbox with the numbers 0724 across its
          front, which is the whole point of the thing, though Sal
          and Dot do not know that yet. Pieces swap: drag one onto
          another, or click one and then the one to trade with it.
@@ -14426,7 +14374,7 @@
       function ggSetText(t) { var el = $("gg-text"); if (el) el.textContent = t; }
 
       /* The picture itself, painted once onto its own canvas at
-         board resolution: a metal lunchbox on a table, the four
+         board resolution: a metal toolbox on a table, the four
          numbers big across its front where the whole board can
          read them once the pieces are home. */
       function jigImage() {
@@ -14442,35 +14390,87 @@
         c.fillStyle = sky; c.fillRect(0, 0, 512, 288);
         c.fillStyle = "rgba(255,255,255,0.20)";
         c.fillRect(0, 178, 512, 4);
-        /* The lunchbox body */
-        c.fillStyle = "#8c2f26";
-        c.beginPath();
-        c.moveTo(116, 108);
-        c.quadraticCurveTo(256, 62, 396, 108);
-        c.lineTo(396, 132);
-        c.lineTo(116, 132);
-        c.closePath();
-        c.fill();
-        c.fillStyle = "#a83a2e";
+        /* The toolbox, restyled to the title screen box:
+           hip lid with a narrow flat top, seam at the same
+           y 132, body in the same footprint as before */
+        c.fillStyle = "#bc2a1c";
         c.fillRect(104, 132, 304, 106);
+        c.fillStyle = "rgba(255,255,255,0.14)";
+        c.fillRect(104, 132, 6, 106);
+        c.fillStyle = "rgba(0,0,0,0.18)";
+        c.fillRect(402, 132, 6, 106);
         c.fillStyle = "rgba(0,0,0,0.22)";
         c.fillRect(104, 224, 304, 14);
-        c.fillStyle = "rgba(255,255,255,0.20)";
-        c.fillRect(104, 132, 304, 8);
-        /* Handle and latch */
-        c.strokeStyle = "#3c4045"; c.lineWidth = 9;
+        c.fillStyle = "#c93324";
         c.beginPath();
-        c.moveTo(196, 96);
-        c.quadraticCurveTo(256, 52, 316, 96);
+        c.moveTo(104, 132);
+        c.lineTo(408, 132);
+        c.lineTo(362, 96);
+        c.lineTo(150, 96);
+        c.closePath();
+        c.fill();
+        c.fillStyle = "rgba(255,255,255,0.16)";
+        c.fillRect(154, 98, 204, 3);
+        c.fillStyle = "#d94a38";
+        c.fillRect(150, 88, 212, 8);
+        c.fillStyle = "rgba(255,255,255,0.20)";
+        c.fillRect(158, 89, 196, 2);
+        c.fillStyle = "rgba(255,255,255,0.14)";
+        c.fillRect(104, 127, 304, 2);
+        c.fillStyle = "rgba(0,0,0,0.40)";
+        c.fillRect(104, 130, 304, 3);
+        /* Handle mounts, brass, and one thin black handle */
+        [202, 286].forEach(function (mx) {
+          c.fillStyle = "#b39b4f";
+          c.fillRect(mx, 86, 24, 6);
+          c.fillStyle = "#d9c98a";
+          c.fillRect(mx, 84, 24, 4);
+          c.fillStyle = "#5a4f28";
+          c.fillRect(mx + 10, 85, 4, 3);
+        });
+        c.strokeStyle = "#22262a"; c.lineWidth = 5;
+        c.beginPath();
+        c.moveTo(214, 84);
+        c.quadraticCurveTo(256, 44, 298, 84);
         c.stroke();
+        c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(214, 82);
+        c.quadraticCurveTo(256, 42, 298, 82);
+        c.stroke();
+        /* Brass latches, left and right, straddling the seam */
+        [136, 340].forEach(function (lx) {
+          c.fillStyle = "#b39b4f";
+          c.fillRect(lx, 108, 32, 48);
+          c.fillStyle = "#d9c98a";
+          c.fillRect(lx + 4, 112, 24, 40);
+          c.fillStyle = "rgba(255,255,255,0.40)";
+          c.fillRect(lx + 7, 112, 4, 40);
+          c.fillStyle = "rgba(0,0,0,0.28)";
+          c.fillRect(lx + 4, 130, 24, 3);
+          c.fillStyle = "#5a4f28";
+          c.fillRect(lx + 13, 116, 6, 4);
+          c.fillRect(lx + 13, 140, 6, 4);
+          c.fillRect(lx + 13, 126, 6, 6);
+        });
+        /* The centre latch, brass like the toolbox game
+           window's centre fitting, wider to hold the
+           keyhole, straddling the seam the same way */
+        c.fillStyle = "#b39b4f";
+        c.fillRect(234, 108, 44, 52);
         c.fillStyle = "#d9c98a";
-        c.fillRect(238, 128, 36, 30);
-        c.fillStyle = "#8a8272";
-        c.fillRect(238, 128, 36, 7);
-        /* Side clasps */
-        c.fillStyle = "#d9c98a";
-        c.fillRect(118, 146, 14, 22);
-        c.fillRect(380, 146, 14, 22);
+        c.fillRect(238, 112, 36, 44);
+        c.fillStyle = "rgba(255,255,255,0.40)";
+        c.fillRect(241, 112, 4, 44);
+        c.fillStyle = "rgba(0,0,0,0.28)";
+        c.fillRect(238, 130, 36, 3);
+        /* The same keyhole as the toolbox game window,
+           spanning the whole centre brass fitting: a round
+           head at the top and a wide slot down to near the
+           fitting's bottom edge */
+        c.fillStyle = "#0f1012";
+        c.beginPath(); c.arc(256, 124, 11, 0, 6.3); c.fill();
+        c.fillRect(251, 124, 10, 28);
         /* The numbers, stenciled across the front */
         c.fillStyle = "#f0e6c8";
         c.fillRect(150, 168, 212, 52);
@@ -14482,7 +14482,7 @@
         /* Wear: scratches of light paint over the red */
         c.fillStyle = "rgba(240,230,200,0.25)";
         c.fillRect(130, 190, 26, 4);
-        c.fillRect(356, 150, 20, 4);
+        c.fillRect(316, 196, 20, 4);
         c.fillRect(300, 226, 34, 4);
         /* A dark edge all round, so the border pieces read */
         c.strokeStyle = "rgba(20,18,14,0.55)"; c.lineWidth = 6;
@@ -14490,7 +14490,6 @@
         jig.img = cv;
         return cv;
       }
-
       function jigHomeCount() {
         if (!jig.pos) return 0;
         var n = 0;
@@ -14522,7 +14521,7 @@
           return;
         }
         /* Opening the puzzle at the table is the looking that
-           teaches the lunchbox code, once the smokers have
+           teaches the toolbox code, once the smokers have
            talked about it: a repeat run need not solve the
            whole thing again to remember what it shows. */
         f.jigsawOpened = true;
@@ -14542,7 +14541,7 @@
         }
         $("grid-game").hidden = false;
         ggSetText(jig.solved
-          ? "Finished, and staying finished: a lunchbox, and across its front, 0724. It lives on this table now. Look any time."
+          ? "Finished, and staying finished: a toolbox, and across its front, 0724. It lives on this table now. Look any time."
           : "A 64 piece jigsaw. Drag a piece onto another to swap them, or click one piece, then the piece to trade with it. It stays on the table exactly as you leave it.");
         ggDraw();
       }
@@ -14557,7 +14556,7 @@
           changeStat("reputation", 3);
           startDialogue([
             L("Sal", "Finished. Weeks. Two weeks we have been looking at those pieces."),
-            L("Dot", "A lunchbox. And numbers on it. 0724. Do not tell the table it was easy. The table has feelings. Thank you.")
+            L("Dot", "A toolbox. And numbers on it. 0724. Do not tell the table it was easy. The table has feelings. Thank you.")
           ]);
           save();
         }
@@ -14576,12 +14575,12 @@
           boxCodeCheck();
           jig.solved = true;
           ggDraw();
-          ggSetText("That is the last piece. A lunchbox, and across its front, big as life: 0724.");
+          ggSetText("That is the last piece. A toolbox, and across its front, big as life: 0724.");
           setTimeout(function () {
             if (!jig.active) return;
             if (state.flags.smokersPuzzle === 1) { closeGridGame(true); return; }
             closeGridGame(false);
-            startDialogue([L("You", "The last piece seats. A lunchbox, red paint worn at the edges, and across its front, big as life: 0724.")], null, { time: 0 });
+            startDialogue([L("You", "The last piece seats. A toolbox, red paint worn at the edges, and across its front, big as life: 0724.")], null, { time: 0 });
           }, 800);
           return;
         }
@@ -14655,7 +14654,7 @@
         }
         c.fillStyle = jig.solved ? "#2e5d2a" : "#5d2f16";
         c.font = "bold 13px monospace"; c.textAlign = "center";
-        c.fillText(jig.solved ? "FINISHED: A LUNCHBOX. 0724." : (jigHomeCount() + " OF 64 PIECES HOME"), 480, 530);
+        c.fillText(jig.solved ? "FINISHED: A TOOLBOX. 0724." : (jigHomeCount() + " OF 64 PIECES HOME"), 480, 530);
         c.textAlign = "left";
       }
       (function initGridGame() {
@@ -14861,7 +14860,7 @@
          the card back, Stall says good luck, resets to idle,
          and the key stays in the player's hands to be tried
          where it fits. Only after that card return and good
-         luck can the lunchbox be noticed at all. */
+         luck can the toolbox be noticed at all. */
       /* Taking Stall's card, shared by the first meeting and by
          every later ask: the card is handed over either way, the
          way every task in this building is forced on the player.
@@ -14982,33 +14981,6 @@
           return;
         }
         if (maybeOfferSide("sal")) return;
-        /* Dale's Day 6 box came to Sal under the earlier ruling;
-           new runs send it to the untalked end of the Dot, Tom,
-           Deb Earl chain instead (see assignTask). This branch
-           stays for runs saved with Sal as the recipient.
-           Handing it over, Sal tells his Earl bench bit if he
-           has not told it already (the lot discovery tells it
-           first for most runs); otherwise he just collects it. */
-        var st6 = state.task;
-        if (state.day >= 2 && st6 && st6.id === "package" && !st6.done && st6.step === 1 && st6.recipient === "sal" && invHas("package")) {
-          invRemove("package");
-          completeTask();
-          if (!f.salEarlTold) {
-            f.salEarlTold = true;
-            /* Dot only speaks if she is actually in the room:
-               Sal alone collects the box alone. */
-            var salBoxLines = [
-              L("Sal", "Dale's box. For me?  Heavy. I won’t ask."),
-              L("Sal", "Earl used to take his breaks out here. That end of the bench was his spot.")
-            ];
-            if (smokersOutsideTogether()) salBoxLines.push(L("Dot", "Nobody else sits that end. Not since he died."));
-            startDialogue(salBoxLines);
-          } else {
-            startDialogue([L("Sal", "Dale's box. For me? Heavy. I won’t ask.")]);
-          }
-          save();
-          return;
-        }
         startDialogue(smokerGossip("Sal"));
       }
 
@@ -15086,10 +15058,6 @@
       /* The smokers' shared business only starts with both of
          them in the room with the player: clicked on alone,
          either one gives idle talk only. */
-      function smokersTogether() {
-        if (!state) return false;
-        return npcs.sal.area === state.area && npcs.dot.area === state.area;
-      }
 
       /* Together only counts outside: Sal and Dot are together
          in the Lot, and only in the Lot. Inside, they are
@@ -15133,9 +15101,6 @@
         }
         if (huntActive && state.day >= 2) {
           return "The manual hunt followed you home in your head, and it is still following you. Finish it.";
-        }
-        if (invHas("lunchbox")) {
-          return "You are holding a lunchbox full of gold worth a million dollars, and you look exactly like it. Decide something.";
         }
         if (f.storyFoundIt || (f.storyPeteDone && f.storyKnowsCode)) {
           return "You know where it is, or near enough. Your reflection is not smiling, but it is not stopping you either.";
@@ -17636,7 +17601,7 @@
           ctx.fillRect(776, 75, 26, 180);
           /* The locker stocked the way the game itself
              describes it when the player looks through it:
-             paint cans and old parts, and the lunchbox.
+             paint cans and old parts, and the toolbox.
              The cans come from the same paintCan painter
              as the shelf cans, same can, same proportions,
              just Earl's size of it. The old parts are drawn
@@ -17678,21 +17643,63 @@
           ctx.fillRect(628, 131, 154, 5);
           ctx.fillRect(628, 183, 154, 5);
           /* The floor of the locker: the biggest can, the
-             lunchbox nested against it the way the game's
+             toolbox nested against it the way the game's
              description has it, and one more can. The
-             lunchbox itself is drawn only while the story
-             has it here: once Earl's things are found it
-             waits in the locker until it is taken, and
-             before that moment, and after it leaves, the
-             floor of the locker is cans and parts. */
+             toolbox is there as soon as the locker is open:
+             this whole block only runs while the locker
+             stands open, and the toolbox is drawn in it
+             from that first opening, not held back until
+             any dialogue points it out. It leaves only
+             when the story is done. */
           paintCan(ctx, 634, 223, 32, 32, canCols[2]);
-          if (state.flags.storyFoundIt && !state.flags.storyDone && !invHas("lunchbox")) {
-            ctx.fillStyle = "#7a4a3f";
-            ctx.fillRect(676, 239, 34, 16);
-            ctx.fillStyle = "#5d382e";
-            ctx.fillRect(676, 239, 34, 5);
+          if (!state.flags.storyDone) {
+            /* The toolbox at title size scaled down to its
+               34 by 16 spot: hip lid, flat top, seam line,
+               brass latches, red centre tab, thin black
+               handle on brass mounts. The reds are dimmed
+               down from the title colors here, muted toward
+               brown, so the little box sits quiet in the
+               locker instead of standing out: body #9e3a2e,
+               lid #a84235, flat top #b05040, centre tab
+               #7c2d24 over #8a362b */
+            ctx.fillStyle = "#9e3a2e";
+            ctx.fillRect(676, 245, 34, 10);
+            ctx.fillStyle = "rgba(255,255,255,0.14)";
+            ctx.fillRect(676, 245, 1, 10);
+            ctx.fillStyle = "rgba(0,0,0,0.18)";
+            ctx.fillRect(676, 254, 34, 1);
+            ctx.fillStyle = "#a84235";
+            ctx.beginPath();
+            ctx.moveTo(676, 245);
+            ctx.lineTo(710, 245);
+            ctx.lineTo(705, 239);
+            ctx.lineTo(681, 239);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#b05040";
+            ctx.fillRect(681, 237, 24, 2);
+            ctx.fillStyle = "rgba(0,0,0,0.40)";
+            ctx.fillRect(676, 244, 34, 1);
+            ctx.fillStyle = "#b39b4f";
+            ctx.fillRect(686, 235, 3, 2);
+            ctx.fillRect(697, 235, 3, 2);
             ctx.fillStyle = "#d9c98a";
-            ctx.fillRect(688, 233, 10, 6);
+            ctx.fillRect(686, 235, 3, 1);
+            ctx.fillRect(697, 235, 3, 1);
+            ctx.fillStyle = "#22262a";
+            ctx.fillRect(687, 231, 2, 4);
+            ctx.fillRect(697, 231, 2, 4);
+            ctx.fillRect(687, 230, 12, 2);
+            ctx.fillStyle = "#b39b4f";
+            ctx.fillRect(679, 243, 4, 6);
+            ctx.fillRect(703, 243, 4, 6);
+            ctx.fillStyle = "#d9c98a";
+            ctx.fillRect(680, 244, 2, 4);
+            ctx.fillRect(704, 244, 2, 4);
+            ctx.fillStyle = "#7c2d24";
+            ctx.fillRect(691, 243, 4, 5);
+            ctx.fillStyle = "#8a362b";
+            ctx.fillRect(692, 244, 2, 3);
           }
           paintCan(ctx, 722, 233, 24, 22, canCols[5]);
           if (state.flags.quietFound) {
@@ -20385,13 +20392,13 @@
          and Dot's Earl talk are Day 3 business, done from Day 4,
          and the smokers' puzzle (met on the lot from Day 3) is
          counted finished with its code learned, since the
-         lunchbox at the end of the chain needs that code known.
+         toolbox at the end of the chain needs that code known.
          Tom's Earl talk and Pete's closet warning are Day 4
          business, done from Day 5. Deb's locker code (it waits
          on the Day 5 packet) and Stall's in person Earl talk
          (Day 5) are done from Day 6: a skip to Day 6 leaves the
          whole chain done, the locker openable with its code
-         known, and the lunchbox reachable behind it. */
+         known, and the toolbox reachable behind it. */
       function devCompleteEarlChain(targetDay) {
         var f = state.flags;
         if (targetDay >= 3) {
